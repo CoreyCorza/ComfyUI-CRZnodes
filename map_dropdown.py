@@ -5,7 +5,7 @@ import json
 class AnyTypeStr(str):
     def __eq__(self, __value: object) -> bool:
         return True
-    
+
     def __ne__(self, __value: object) -> bool:
         return False
 
@@ -17,10 +17,11 @@ class MapDropdown:
     def INPUT_TYPES(s):
         return {
             "required": {
-                "custom_dropdown": (AnyType, {"lazy": True}),  # Accept any type (will be a dropdown node)
+                "custom_dropdown": (AnyType, {}),  # Accept any type (will be a dropdown node)
             },
             "optional": {
                 "dropdown_options": ("STRING", {"default": "[]"}),
+                "selected_value": ("STRING", {"default": ""}),
                 "option_0": (AnyType,),
                 "option_1": (AnyType,),
                 "option_2": (AnyType,),
@@ -40,17 +41,20 @@ class MapDropdown:
     CATEGORY = "CRZ"
 
     def map_dropdown(self, custom_dropdown, **kwargs):
-        # Get the selected value from the dropdown
-        selected_value = None
-        if isinstance(custom_dropdown, str):
-            selected_value = custom_dropdown
-        elif hasattr(custom_dropdown, 'get_value'):
-            selected_value = custom_dropdown.get_value()
-        elif hasattr(custom_dropdown, 'value'):
-            selected_value = custom_dropdown.value
-        else:
-            selected_value = str(custom_dropdown)
-        
+        # Prefer selected_value widget (set by JS, works for any connected node type)
+        selected_value = str(kwargs.get('selected_value', '')).strip()
+
+        if not selected_value:
+            # Fall back to reading from the custom_dropdown input directly
+            if isinstance(custom_dropdown, str):
+                selected_value = custom_dropdown
+            elif hasattr(custom_dropdown, 'get_value'):
+                selected_value = custom_dropdown.get_value()
+            elif hasattr(custom_dropdown, 'value'):
+                selected_value = custom_dropdown.value
+            else:
+                selected_value = str(custom_dropdown)
+
         # Get dropdown options from kwargs
         dropdown_options_str = kwargs.get('dropdown_options', '[]')
         try:
@@ -58,12 +62,12 @@ class MapDropdown:
             dropdown_options = json.loads(dropdown_options_str)
         except:
             dropdown_options = []
-        
+
         # Debug: Print what we're getting
         print(f"MapDropdown Debug - Selected value: {selected_value}")
         print(f"MapDropdown Debug - Dropdown options: {dropdown_options}")
         print(f"MapDropdown Debug - Available kwargs: {list(kwargs.keys())}")
-        
+
         # Get all option inputs that have data
         option_inputs = {}
         for key, value in kwargs.items():
@@ -74,9 +78,9 @@ class MapDropdown:
                     option_inputs[index] = value
                 except (ValueError, IndexError):
                     pass
-        
+
         print(f"MapDropdown Debug - Option inputs: {option_inputs}")
-        
+
         # Find the selected option index
         selected_index = 0
         if selected_value in dropdown_options:
@@ -84,7 +88,7 @@ class MapDropdown:
             print(f"MapDropdown Debug - Found selected value '{selected_value}' at index {selected_index}")
         else:
             print(f"MapDropdown Debug - Selected value '{selected_value}' not found in options, using index 0")
-        
+
         # Return the data from the selected option
         if selected_index in option_inputs:
             print(f"MapDropdown Debug - Returning option_{selected_index}: {option_inputs[selected_index]}")
