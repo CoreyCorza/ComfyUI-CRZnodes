@@ -11,11 +11,10 @@ class CRZCustomDropdown:
     @classmethod
     def INPUT_TYPES(s):
         return {
-            "required": {},
-            "hidden": {
-                "dropdown": ("FLOAT", {"default": 0.0}),
+            "required": {
+                "dropdown": ("STRING", {"default": ""}),
                 "dropdown_options": ("STRING", {"default": "[]"}),
-            }
+            },
         }
 
     RETURN_TYPES = (any,)
@@ -23,11 +22,10 @@ class CRZCustomDropdown:
     CATEGORY = 'CRZ'
     OUTPUT_NODE = True
 
-    def main(self, **kwargs):
-        # Get the value from kwargs (hidden widget or default)
-        dropdown_value = kwargs.get('dropdown', 0.0)
-        dropdown_options = kwargs.get('dropdown_options', '[]')
-        
+    def main(self, dropdown="", dropdown_options="[]", **kwargs):
+        # Get the selected dropdown value
+        dropdown_value = dropdown
+
         # Convert the value to appropriate type
         def smart_convert(value):
             if isinstance(value, bool):
@@ -44,10 +42,10 @@ class CRZCustomDropdown:
                 else:
                     return value
             return value
-        
+
         # Convert the value
         dropdown_value = smart_convert(dropdown_value)
-        
+
         # Return the converted value
         return (dropdown_value,)
 
